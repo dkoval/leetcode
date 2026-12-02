@@ -2,8 +2,8 @@ package com.github.dkoval.leetcode.challenge;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Queue;
 
 /**
  * <a href="https://leetcode.com/problems/smallest-string-with-swaps/">Smallest String With Swaps</a>
@@ -22,56 +22,62 @@ import java.util.PriorityQueue;
  *  <li>s only contains lower case English letters</li>
  * </ul>
  */
-public class SmallestStringWithSwaps {
+public interface SmallestStringWithSwaps {
 
-    private static class UnionFind {
-        // parent[i] is the parent of i
-        final int[] parent;
+    String smallestStringWithSwaps(String s, List<List<Integer>> pairs);
 
-        UnionFind(int n) {
-            parent = new int[n];
-            // initially, i is the parent to itself
-            for (int i = 0; i < n; i++) {
-                parent[i] = i;
+    class SmallestStringWithSwapsRev1 implements SmallestStringWithSwaps {
+
+        private static class UnionFind {
+            // parent[i] is the parent of i
+            final int[] parent;
+
+            UnionFind(int n) {
+                parent = new int[n];
+                // initially, i is the parent to itself
+                for (var i = 0; i < n; i++) {
+                    parent[i] = i;
+                }
+            }
+
+            int find(int x) {
+                if (parent[x] != x) {
+                    parent[x] = find(parent[x]);
+                }
+                return parent[x];
+            }
+
+            void union(int a, int b) {
+                int px = find(a);
+                int py = find(b);
+                parent[px] = py;
             }
         }
 
-        int find(int x) {
-            if (parent[x] != x) {
-                parent[x] = find(parent[x]);
+        public String smallestStringWithSwaps(String s, List<List<Integer>> pairs) {
+            final var n = s.length();
+
+            // connected components of pairs
+            UnionFind uf = new UnionFind(n);
+            for (var pair : pairs) {
+                uf.union(pair.get(0), pair.get(1));
             }
-            return parent[x];
-        }
 
-        void union(int x, int y) {
-            int px = find(x);
-            int py = find(y);
-            parent[px] = py;
-        }
-    }
+            // connected components grouped by their root;
+            // MIN heap maintains lexicographical order of characters belonging to the same component
+            final var components = new HashMap<Integer, Queue<Character>>();
+            for (var i = 0; i < n; i++) {
+                final var root = uf.find(i);
+                components.computeIfAbsent(root, _ -> new PriorityQueue<>()).add(s.charAt(i));
+            }
 
-    public String smallestStringWithSwaps(String s, List<List<Integer>> pairs) {
-        int n = s.length();
-        UnionFind uf = new UnionFind(n);
-
-        for (List<Integer> pair : pairs) {
-            uf.union(pair.get(0), pair.get(1));
+            final var sb = new StringBuilder();
+            for (var i = 0; i < n; i++) {
+                final var root = uf.find(i);
+                final var c = components.get(root).poll();
+                sb.append(c);
+            }
+            return sb.toString();
         }
-
-        // Connected components grouped by their root
-        // MIN heap maintains lexicographical order of characters belonging to the same component
-        Map<Integer, PriorityQueue<Character>> components = new HashMap<>();
-        for (int i = 0; i < n; i++) {
-            int root = uf.find(i);
-            components.computeIfAbsent(root, key -> new PriorityQueue<>()).add(s.charAt(i));
-        }
-
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < n; i++) {
-            int root = uf.find(i);
-            char c = components.get(root).poll();
-            sb.append(c);
-        }
-        return sb.toString();
     }
 }
