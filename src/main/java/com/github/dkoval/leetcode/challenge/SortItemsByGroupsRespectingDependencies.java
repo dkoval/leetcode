@@ -36,112 +36,111 @@ public interface SortItemsByGroupsRespectingDependencies {
 
         @Override
         public int[] sortItems(int n, int m, int[] group, List<List<Integer>> beforeItems) {
-            // handle items that belong to no group, i.e. group[i] == -1
-            int newGroupId = m;
-            for (int i = 0; i < n; i++) {
+            // assign each item to a unique group
+            for (var i = 0; i < n; i++) {
                 if (group[i] == -1) {
-                    // assign a new group id
-                    group[i] = newGroupId++;
+                    group[i] = m++;
                 }
             }
 
             // idea: topological sort on items and groups
-            GraphInfo info = buildPrereqs(n, newGroupId, group, beforeItems);
+            final var prerequisites = buildPrerequisites(n, m, group, beforeItems);
 
-            List<Integer> itemsInOrder = topologicalSort(info.itemsPrereq);
-            if (itemsInOrder.isEmpty()) {
+            final var sortedItems = topologicalSort(prerequisites.items);
+            if (sortedItems.isEmpty()) {
                 return new int[0];
             }
 
-            List<Integer> groupsInOrder = topologicalSort(info.groupsPrereq);
-            if (groupsInOrder.isEmpty()) {
+            final var sortedGroups = topologicalSort(prerequisites.groups);
+            if (sortedGroups.isEmpty()) {
                 return new int[0];
             }
 
-            // order items within each group
-            Map<Integer, List<Integer>> itemsByGroup = new HashMap<>();
-            for (int i : itemsInOrder) {
-                itemsByGroup.computeIfAbsent(group[i], __ -> new ArrayList<>()).add(i);
-            }
-
-            int[] ans = new int[n];
-            int idx = 0;
-            for (int g : groupsInOrder) {
-                for (int i : itemsByGroup.getOrDefault(g, Collections.emptyList())) {
-                    ans[idx++] = i;
-                }
-            }
-            return ans;
+            return prepareResult(sortedItems, sortedGroups, group);
         }
 
-        private GraphInfo buildPrereqs(int numItems, int numGroups, int[] group, List<List<Integer>> beforeItems) {
-            Prereq itemsPrereq = new Prereq(numItems);
-            Prereq groupsPrereq = new Prereq(numGroups);
+        private PrerequisitesHolder buildPrerequisites(int n, int m, int[] group, List<List<Integer>> beforeItems) {
+            final var items = new Prerequisites(n);
+            final var groups = new Prerequisites(m);
 
-            for (int i = 0; i < numItems; i++) {
-                for (int prereq : beforeItems.get(i)) {
-                    itemsPrereq.dependOn.computeIfAbsent(prereq, __ -> new ArrayList<>()).add(i);
-                    itemsPrereq.indegree[i]++;
+            for (var i = 0; i < n; i++) {
+                for (var before : beforeItems.get(i)) {
+                    items.dependencies.computeIfAbsent(before, _ -> new ArrayList<>()).add(i);
+                    items.indegrees[i]++;
 
-                    // `prereq` and `i` must belong to different groups
-                    if (group[prereq] != group[i]) {
-                        groupsPrereq.dependOn.computeIfAbsent(group[prereq], __ -> new ArrayList<>()).add(group[i]);
-                        groupsPrereq.indegree[group[i]]++;
+                    // dependencies between groups of items
+                    if (group[before] != group[i]) {
+                        groups.dependencies.computeIfAbsent(group[before], _ -> new ArrayList<>()).add(group[i]);
+                        groups.indegrees[group[i]]++;
                     }
                 }
             }
-            return new GraphInfo(itemsPrereq, groupsPrereq);
+            return new PrerequisitesHolder(items, groups);
         }
 
-        private List<Integer> topologicalSort(Prereq prereq) {
-            List<Integer> ans = new ArrayList<>();
-            Queue<Integer> q = new ArrayDeque<>();
+        private List<Integer> topologicalSort(Prerequisites prerequisites) {
+            final var n = prerequisites.indegrees.length;
 
-            // start with items that have no dependencies
-            for (int i = 0; i < prereq.indegree.length; i++) {
-                if (prereq.indegree[i] == 0) {
+            // BFS, start with items that have no dependencies
+            final var q = new ArrayDeque<Integer>();
+            for (var i = 0; i < n; i++) {
+                if (prerequisites.indegrees[i] == 0) {
                     q.offer(i);
                 }
             }
 
+            final var res = new ArrayList<Integer>();
             while (!q.isEmpty()) {
-                int curr = q.poll();
-                ans.add(curr);
-                for (int neighbor : prereq.dependOn.getOrDefault(curr, Collections.emptyList())) {
-                    prereq.indegree[neighbor]--;
-                    if (prereq.indegree[neighbor] == 0) {
+                final var u = q.poll();
+                res.add(u);
+
+                for (var v : prerequisites.dependencies.getOrDefault(u, List.of())) {
+                    prerequisites.indegrees[v]--;
+                    if (prerequisites.indegrees[v] == 0) {
                         // all dependencies for neighbor got resolved
-                        q.offer(neighbor);
+                        q.offer(v);
                     }
                 }
             }
 
             // check if there's a cycle
-            if (ans.size() != prereq.indegree.length) {
-                return Collections.emptyList();
-            }
-            return ans;
+            return (res.size() == n) ? res : List.of();
         }
 
-        // Information required to perform a topological sort
-        private static class Prereq {
-            // dependOn[i] denotes items that depend on `i`, i.e. `i` is a prerequisite for every item in the dependOn[i] list
-            final Map<Integer, List<Integer>> dependOn = new HashMap<>();
-            final int[] indegree;
+        private int[] prepareResult(List<Integer> sortedItems, List<Integer> sortedGroups, int[] group) {
+            final var n = sortedItems.size();
 
-            Prereq(int n) {
-                this.indegree = new int[n];
+            // sorted items by group they belong to
+            final var sortedItemsByGroup = new HashMap<Integer, List<Integer>>();
+            for (var i : sortedItems) {
+                sortedItemsByGroup.computeIfAbsent(group[i], _ -> new ArrayList<>()).add(i);
+            }
+
+            var index = 0;
+            final var res = new int[n];
+            for (var g : sortedGroups) {
+                for (var item : sortedItemsByGroup.getOrDefault(g, List.of())) {
+                    res[index++] = item;
+                }
+            }
+            return res;
+        }
+
+        private static class Prerequisites {
+            // dependencies[i] are the elements depending on i
+            final Map<Integer, List<Integer>> dependencies = new HashMap<>();
+            // indegree of the i-th element
+            final int[] indegrees;
+
+            Prerequisites(int n) {
+                indegrees = new int[n];
             }
         }
 
-        private static class GraphInfo {
-            final Prereq itemsPrereq;
-            final Prereq groupsPrereq;
-
-            GraphInfo(Prereq itemsPrereq, Prereq groupsPrereq) {
-                this.itemsPrereq = itemsPrereq;
-                this.groupsPrereq = groupsPrereq;
-            }
+        private record PrerequisitesHolder(
+                Prerequisites items,
+                Prerequisites groups
+        ) {
         }
     }
 }

@@ -1,11 +1,12 @@
 package com.github.dkoval.leetcode.challenge
 
 import com.github.dkoval.leetcode.challenge.SortItemsByGroupsRespectingDependencies.SortItemsByGroupsRespectingDependenciesRev1
-import org.junit.jupiter.api.Assertions.assertArrayEquals
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.Arguments.arguments
 import org.junit.jupiter.params.provider.ArgumentsProvider
 import org.junit.jupiter.params.provider.ArgumentsSource
 import org.junit.jupiter.params.support.ParameterDeclarations
@@ -19,7 +20,7 @@ internal class SortItemsByGroupsRespectingDependenciesTest {
             parameters: ParameterDeclarations,
             context: ExtensionContext
         ): Stream<out Arguments> = Stream.of(
-            Arguments.of(
+            arguments(
                 8,
                 2,
                 intArrayOf(-1, -1, 1, 0, 0, 1, 0, -1),
@@ -35,7 +36,7 @@ internal class SortItemsByGroupsRespectingDependenciesTest {
                 ),
                 intArrayOf(6, 3, 4, 5, 2, 0, 7, 1)
             ),
-            Arguments.of(
+            arguments(
                 8,
                 2,
                 intArrayOf(-1, -1, 1, 0, 0, 1, 0, -1),
@@ -51,7 +52,7 @@ internal class SortItemsByGroupsRespectingDependenciesTest {
                 ),
                 intArrayOf()
             ),
-            Arguments.of(
+            arguments(
                 5,
                 5,
                 intArrayOf(2, 0, -1, 3, 0),
@@ -92,5 +93,5 @@ private fun SortItemsByGroupsRespectingDependencies.test(
     expected: IntArray
 ) {
     val actual = sortItems(n, m, group, beforeItems)
-    assertArrayEquals(expected, actual)
+    assertThat(expected).isEqualTo(actual)
 }
