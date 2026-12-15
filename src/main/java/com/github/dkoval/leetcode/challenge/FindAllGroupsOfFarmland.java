@@ -1,5 +1,6 @@
 package com.github.dkoval.leetcode.challenge;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -87,6 +88,69 @@ public interface FindAllGroupsOfFarmland {
 
                 dfs(land, nextRow, nextCol, coords);
             }
+        }
+    }
+
+    class FindAllGroupsOfFarmlandBFS implements FindAllGroupsOfFarmland {
+
+        private static final int LAND = 1;
+        private static final int VISITED = 2;
+
+        @Override
+        public int[][] findFarmland(int[][] land) {
+            final var m = land.length;
+            final var n = land[0].length;
+
+            final var res = new ArrayList<int[]>();
+            for (var row = 0; row < m; row++) {
+                for (var col = 0; col < n; col++) {
+                    if (land[row][col] == 1) {
+                        final var group = traverse(land, row, col);
+                        res.add(group);
+                    }
+                }
+            }
+            return res.toArray(int[][]::new);
+        }
+
+        private int[] traverse(int[][] land, int startRow, int startCol) {
+            final var m = land.length;
+            final var n = land[0].length;
+
+            // BFS
+            final var q = new ArrayDeque<Cell>();
+            q.offer(new Cell(startRow, startCol));
+            land[startRow][startCol] = VISITED;
+
+            final var rectangle = new int[]{startRow, startCol, startRow, startCol};
+            while (!q.isEmpty()) {
+                final var curr = q.poll();
+
+                rectangle[0] = Math.min(rectangle[0], curr.row);
+                rectangle[1] = Math.min(rectangle[1], curr.col);
+                rectangle[2] = Math.max(rectangle[2], curr.row);
+                rectangle[3] = Math.max(rectangle[3], curr.col);
+
+                for (var d : DIRS) {
+                    final var nextRow = curr.row + d[0];
+                    final var nextCol = curr.col + d[1];
+
+                    if (nextRow < 0 || nextRow >= m || nextCol < 0 || nextCol >= n) {
+                        continue;
+                    }
+
+                    if (land[nextRow][nextCol] != LAND) {
+                        continue;
+                    }
+
+                    q.offer(new Cell(nextRow, nextCol));
+                    land[nextRow][nextCol] = VISITED;
+                }
+            }
+            return rectangle;
+        }
+
+        private record Cell(int row, int col) {
         }
     }
 }

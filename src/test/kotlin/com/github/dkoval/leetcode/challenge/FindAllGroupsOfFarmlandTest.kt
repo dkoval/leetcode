@@ -1,5 +1,6 @@
 package com.github.dkoval.leetcode.challenge
 
+import com.github.dkoval.leetcode.challenge.FindAllGroupsOfFarmland.FindAllGroupsOfFarmlandBFS
 import com.github.dkoval.leetcode.challenge.FindAllGroupsOfFarmland.FindAllGroupsOfFarmlandDFS
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
@@ -58,6 +59,19 @@ internal class FindAllGroupsOfFarmlandTest {
             expected: Array<IntArray>
         ) {
             FindAllGroupsOfFarmlandDFS().test(land, expected)
+        }
+    }
+
+    @Nested
+    inner class FindAllGroupsOfFarmlandBFSTest {
+
+        @ParameterizedTest
+        @ArgumentsSource(InputArgumentsProvider::class)
+        fun `should return a 2D array containing the 4-length arrays described above for each group of farmland in land`(
+            land: Array<IntArray>,
+            expected: Array<IntArray>
+        ) {
+            FindAllGroupsOfFarmlandBFS().test(land, expected)
         }
     }
 }
