@@ -1,5 +1,6 @@
 package com.github.dkoval.leetcode.challenge;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -43,6 +44,28 @@ public interface KthDistinctStringInArray {
                 }
             }
             return (k == 0) ? ans : "";
+        }
+    }
+
+    class KthDistinctStringInArrayRev2 implements KthDistinctStringInArray {
+
+        @Override
+        public String kthDistinct(String[] arr, int k) {
+            final var n = arr.length;
+
+            final var counts = new HashMap<String, Integer>();
+            for (var s : arr) {
+                counts.put(s, counts.getOrDefault(s, 0) + 1);
+            }
+
+            for (var i = 0; i < n && k > 0; i++) {
+                if (counts.get(arr[i]) == 1) {
+                    if (--k == 0) {
+                        return arr[i];
+                    }
+                }
+            }
+            return "";
         }
     }
 }

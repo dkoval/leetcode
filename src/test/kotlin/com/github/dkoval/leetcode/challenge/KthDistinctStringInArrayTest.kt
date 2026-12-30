@@ -1,7 +1,8 @@
 package com.github.dkoval.leetcode.challenge
 
 import com.github.dkoval.leetcode.challenge.KthDistinctStringInArray.KthDistinctStringInArrayRev1
-import org.junit.jupiter.api.Assertions.assertEquals
+import com.github.dkoval.leetcode.challenge.KthDistinctStringInArray.KthDistinctStringInArrayRev2
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.params.ParameterizedTest
@@ -46,9 +47,19 @@ internal class KthDistinctStringInArrayTest {
             KthDistinctStringInArrayRev1().test(arr, k, expected)
         }
     }
+
+    @Nested
+    inner class KthDistinctStringInArrayRev2Test {
+
+        @ParameterizedTest
+        @ArgumentsSource(InputArgumentsProvider::class)
+        fun `should return the kth distinct string present in arr`(arr: Array<String>, k: Int, expected: String) {
+            KthDistinctStringInArrayRev2().test(arr, k, expected)
+        }
+    }
 }
 
 private fun KthDistinctStringInArray.test(arr: Array<String>, k: Int, expected: String) {
     val actual = kthDistinct(arr, k)
-    assertEquals(expected, actual)
+    assertThat(actual).isEqualTo(expected)
 }
