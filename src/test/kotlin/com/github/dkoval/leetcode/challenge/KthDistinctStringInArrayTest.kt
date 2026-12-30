@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.Arguments.arguments
 import org.junit.jupiter.params.provider.ArgumentsProvider
 import org.junit.jupiter.params.provider.ArgumentsSource
 import org.junit.jupiter.params.support.ParameterDeclarations
@@ -20,17 +21,17 @@ internal class KthDistinctStringInArrayTest {
             parameters: ParameterDeclarations,
             context: ExtensionContext
         ): Stream<out Arguments> = Stream.of(
-            Arguments.of(
+            arguments(
                 arrayOf("d", "b", "c", "b", "c", "a"),
                 2,
                 "a"
             ),
-            Arguments.of(
+            arguments(
                 arrayOf("aaa", "aa", "a"),
                 1,
                 "aaa"
             ),
-            Arguments.of(
+            arguments(
                 arrayOf("a", "b", "a"),
                 3,
                 ""
