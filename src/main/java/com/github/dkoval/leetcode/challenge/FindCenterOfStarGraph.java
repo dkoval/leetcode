@@ -61,4 +61,25 @@ public interface FindCenterOfStarGraph {
             return -1;
         }
     }
+
+    class FindCenterOfStarGraphRev3 implements FindCenterOfStarGraph {
+
+        @Override
+        public int findCenter(int[][] edges) {
+            final var n = edges.length + 1;
+
+            final var incoming = new int[n + 1];
+            for (var edge : edges) {
+                incoming[edge[0]]++;
+                incoming[edge[1]]++;
+            }
+
+            for (var i = 1; i <= n; i++) {
+                if (incoming[i] == n - 1) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+    }
 }
