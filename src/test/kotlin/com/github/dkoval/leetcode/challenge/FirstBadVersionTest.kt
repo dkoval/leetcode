@@ -35,7 +35,7 @@ internal class FirstBadVersionTest {
         @ParameterizedTest
         @ArgumentsSource(InputArgumentsProvider::class)
         fun `should find the first bad version`(n: Int, expected: Int) {
-            FirstBadVersionKt(isBadVersion(expected)).test(n, expected)
+            FirstBadVersionKt(isBadVersion(firstBadVersion = expected)).test(n, expected)
         }
     }
 
@@ -45,7 +45,7 @@ internal class FirstBadVersionTest {
         @ParameterizedTest
         @ArgumentsSource(InputArgumentsProvider::class)
         fun `should find the first bad version`(n: Int, expected: Int) {
-            FirstBadVersionRev1(isBadVersion(expected)).test(n, expected)
+            FirstBadVersionRev1(isBadVersion(firstBadVersion = expected)).test(n, expected)
         }
     }
 }
