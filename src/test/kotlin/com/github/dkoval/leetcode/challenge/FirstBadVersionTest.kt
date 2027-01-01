@@ -27,7 +27,7 @@ internal class FirstBadVersionTest {
         )
     }
 
-    fun isBadVersion(expected: Int): (Int) -> Boolean = { version -> version >= expected }
+    fun isBadVersion(firstBadVersion: Int): (version: Int) -> Boolean = { version -> version >= firstBadVersion }
 
     @Nested
     inner class FirstBadVersionKt {
