@@ -1,25 +1,56 @@
 package com.github.dkoval.leetcode.challenge
 
-import org.junit.jupiter.api.Assertions.assertEquals
+import com.github.dkoval.leetcode.challenge.FirstBadVersion.FirstBadVersionRev1
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
-import org.junit.jupiter.params.provider.MethodSource
+import org.junit.jupiter.params.provider.Arguments.arguments
+import org.junit.jupiter.params.provider.ArgumentsProvider
+import org.junit.jupiter.params.provider.ArgumentsSource
+import org.junit.jupiter.params.support.ParameterDeclarations
+import java.util.stream.Stream
 
 internal class FirstBadVersionTest {
 
-    companion object {
-        @JvmStatic
-        fun input(): List<Arguments> = listOf(
-            Arguments.of(5, 4),
-            Arguments.of(1, 1),
-            Arguments.of(10, 4)
+    class InputArgumentsProvider : ArgumentsProvider {
+
+        override fun provideArguments(
+            parameters: ParameterDeclarations,
+            context: ExtensionContext
+        ): Stream<out Arguments> = Stream.of(
+            arguments(5, 4),
+            arguments(1, 1),
+            arguments(10, 4),
+            arguments(3, 2)
         )
     }
 
-    @ParameterizedTest
-    @MethodSource("input")
-    fun `should find the first bad version`(n: Int, expected: Int) {
-        val actual = FirstBadVersion { version -> version >= expected }.firstBadVersion(n)
-        assertEquals(expected, actual)
+    fun isBadVersion(expected: Int): (Int) -> Boolean = { version -> version >= expected }
+
+    @Nested
+    inner class FirstBadVersionKt {
+
+        @ParameterizedTest
+        @ArgumentsSource(InputArgumentsProvider::class)
+        fun `should find the first bad version`(n: Int, expected: Int) {
+            FirstBadVersionKt(isBadVersion(expected)).test(n, expected)
+        }
     }
+
+    @Nested
+    inner class FirstBadVersionRev1 {
+
+        @ParameterizedTest
+        @ArgumentsSource(InputArgumentsProvider::class)
+        fun `should find the first bad version`(n: Int, expected: Int) {
+            FirstBadVersionRev1(isBadVersion(expected)).test(n, expected)
+        }
+    }
+}
+
+private fun FirstBadVersion.test(n: Int, expected: Int) {
+    val actual = firstBadVersion(n)
+    assertThat(actual).isEqualTo(expected)
 }
