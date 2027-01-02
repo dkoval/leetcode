@@ -27,7 +27,7 @@ internal class FirstBadVersionTest {
         )
     }
 
-    fun isBadVersion(firstBadVersion: Int): (version: Int) -> Boolean = { version -> version >= firstBadVersion }
+    fun withFirstBadVersion(firstBadVersion: Int): (version: Int) -> Boolean = { version -> version >= firstBadVersion }
 
     @Nested
     inner class FirstBadVersionKt {
@@ -35,7 +35,7 @@ internal class FirstBadVersionTest {
         @ParameterizedTest
         @ArgumentsSource(InputArgumentsProvider::class)
         fun `should find the first bad version`(n: Int, expected: Int) {
-            FirstBadVersionKt(isBadVersion(firstBadVersion = expected)).test(n, expected)
+            FirstBadVersionKt(withFirstBadVersion(expected)).test(n, expected)
         }
     }
 
@@ -45,7 +45,7 @@ internal class FirstBadVersionTest {
         @ParameterizedTest
         @ArgumentsSource(InputArgumentsProvider::class)
         fun `should find the first bad version`(n: Int, expected: Int) {
-            FirstBadVersionRev1(isBadVersion(firstBadVersion = expected)).test(n, expected)
+            FirstBadVersionRev1(withFirstBadVersion(expected)).test(n, expected)
         }
     }
 }
